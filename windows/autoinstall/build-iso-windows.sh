@@ -11,7 +11,7 @@ WORK="$(mktemp -d /var/tmp/novaos-iso.XXXX)"
 cleanup() { umount "$WORK/mnt" 2>/dev/null || true; rm -rf "$WORK"; }
 trap cleanup EXIT
 
-command -v xorriso >/dev/null || { apt-get update && apt-get install -y xorriso; }
+command -v xorriso >/dev/null && command -v wimlib-imagex >/dev/null || { apt-get update && apt-get install -y xorriso wimtools; }
 command -v curl >/dev/null || apt-get install -y curl
 
 echo "> Extraction de $SRC"
@@ -22,6 +22,21 @@ umount "$WORK/mnt"
 chmod -R u+w "$WORK/iso"
 if [ ! -f "$WORK/iso/sources/install.wim" ] && [ ! -f "$WORK/iso/sources/install.esd" ]; then
   echo "Ce n'est pas un ISO d'installation Windows."; exit 1
+fi
+
+# install.wim > 4 Go : on le découpe en .swm (lu nativement par l'installation Windows)
+if [ -f "$WORK/iso/sources/install.wim" ] && [ "$(stat -c %s "$WORK/iso/sources/install.wim")" -gt 4000000000 ]; then
+  echo "> Découpage de install.wim (> 4 Go)"
+  wimlib-imagex split "$WORK/iso/sources/install.wim" "$WORK/iso/sources/install.swm" 3800
+  rm -f "$WORK/iso/sources/install.wim"
+fi
+
+# Habillage NovaOS de l'installation Windows (fond d'écran du programme d'installation)
+if [ -f "$HERE/branding/background_cli.png" ] && [ -f "$WORK/iso/sources/boot.wim" ]; then
+  echo "> Habillage NovaOS de l'installation"
+  printf 'add %s /sources/background_cli.png\nadd %s /sources/background_svr.png\n' "$HERE/branding/background_cli.png" "$HERE/branding/background_cli.png" | wimlib-imagex update "$WORK/iso/sources/boot.wim" 2 >/dev/null
+  cp "$HERE/branding/background_cli.png" "$WORK/iso/sources/background_cli.png" 2>/dev/null || true
+  cp "$HERE/branding/novaos-logo.bmp" "$HERE/setup/" 2>/dev/null || true
 fi
 
 echo "> Ajout de l'installation automatique NovaOS"
@@ -43,9 +58,9 @@ else
 fi
 
 echo "> Création de $OUT (démarrage BIOS + UEFI)"
-xorriso -as mkisofs -iso-level 3 -udf -J -joliet-long -D -N -relaxed-filenames \
+xorriso -as mkisofs -iso-level 3 -J -joliet-long -D -N -relaxed-filenames \
   -V "WIN10_NOVAOS" \
-  -b boot/etfsboot.com -no-emul-boot -boot-load-size 8 -boot-info-table \
+  -b boot/etfsboot.com -no-emul-boot -boot-load-size 8 \
   -eltorito-alt-boot -e efi/microsoft/boot/efisys.bin -no-emul-boot \
   -o "$OUT" "$WORK/iso"
 echo "OK : ISO prêt : $OUT ($(du -h "$OUT" | cut -f1))"
