@@ -15,10 +15,17 @@ require('./app/novad/server.js');                             // le service tour
 let win;
 function createWindow() {
   win = new BrowserWindow({
-    fullscreen: AS_SHELL, kiosk: AS_SHELL, width: 1440, height: 900, frame: !AS_SHELL,
+    // Pas de mode kiosque : il garde NovaOS au-dessus de tout et cache les autres programmes
+    width: 1440, height: 900, frame: !AS_SHELL, skipTaskbar: AS_SHELL,
     backgroundColor: '#000000', title: 'NovaOS', autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true }
   });
+  if (AS_SHELL) {
+    const { screen } = require('electron');
+    const fit = () => win.setBounds(screen.getPrimaryDisplay().bounds);
+    fit(); screen.on('display-metrics-changed', fit);
+    win.setAlwaysOnTop(false);
+  }
   win.loadURL(`http://127.0.0.1:${process.env.NOVAD_PORT}/`);
   // les liens externes s'ouvrent dans le navigateur par défaut de Windows
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
