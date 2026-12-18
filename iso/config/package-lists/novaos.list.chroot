@@ -38,6 +38,8 @@ wireplumber
 calamares
 calamares-settings-debian
 xwayland
+# Boutique (Flathub)
+flatpak
 # Service novad
 nodejs
 npm
