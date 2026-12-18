@@ -6,6 +6,7 @@ npm install --omit=dev --no-audit --no-fund
 id nova >/dev/null 2>&1 || useradd -m -s /bin/bash -G sudo,audio,video,netdev nova
 echo 'nova:nova' | chpasswd
 chown -R nova:nova /opt/novaos
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
 systemctl enable novad.service
 # Personnalisation de l'installeur graphique
 sed -i 's/Debian/NovaOS/g' /etc/calamares/branding/debian/branding.desc 2>/dev/null || true
