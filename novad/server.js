@@ -368,7 +368,7 @@ const server = http.createServer(async (req, res) => {
       const b = await readBody(req); let url = String(b.url || 'https://duckduckgo.com');
       if (!/^https?:\/\//.test(url)) return send(res, 400, { error: 'adresse invalide' });
       const { spawn } = require('child_process');
-      const cands = process.platform === 'win32' ? [] : ['chromium', 'chromium-browser', 'google-chrome', 'firefox-esr', 'firefox'];
+      const cands = process.platform === 'win32' ? [] : ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'firefox-esr', 'firefox'];
       const bin = cands.find(c => { try { require('child_process').execFileSync('which', [c], { stdio: 'ignore' }); return true; } catch { return false; } });
       if (!bin) return send(res, 500, { error: 'Aucun navigateur installé' });
       const args = bin.includes('firefox') ? ['--new-window', url] : ['--new-window', '--no-first-run', '--ozone-platform-hint=auto', url];
