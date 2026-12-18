@@ -9,6 +9,9 @@ if ($setup) {
   Write-Host "Installation de $($setup.Name)…"
   Start-Process $setup.FullName -ArgumentList '/S' -Wait
 } else { Write-Warning "Installeur NovaOS introuvable dans $dir" }
+# Google Chrome préinstallé (MSI fourni dans l'ISO, sans Internet)
+$chrome = Join-Path $dir 'GoogleChrome.msi'
+if (Test-Path $chrome) { Start-Process msiexec.exe -ArgumentList '/i', "`"$chrome`"", '/qn', '/norestart' -Wait }
 # Outils recommandés (si winget et Internet sont disponibles)
 if (Get-Command winget -ErrorAction SilentlyContinue) {
   foreach ($id in 'Google.Chrome','Microsoft.VisualStudioCode','KDE.Kdenlive') {
