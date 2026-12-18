@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaOS — Télécharger</title>
+<meta name="description" content="NovaOS : un bureau élégant pensé pour les administrateurs de serveurs. Proxmox, VPS, SSH et l'assistant Nova. Disponible pour Linux et Windows 10.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M32 2l7 23 23 7-23 7-7 23-7-23-23-7 23-7z'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#07060f;--card:#12101f;--line:rgba(255,255,255,.09);--text:#ecebf5;--muted:#9a97b3;--a:#7c5cff;--b:#22d3ee}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:inherit}
+.glow{position:fixed;inset:0;z-index:-1;background:radial-gradient(50% 45% at 15% 10%,rgba(124,92,255,.35),transparent 70%),radial-gradient(45% 40% at 90% 20%,rgba(34,211,238,.22),transparent 70%),radial-gradient(60% 50% at 50% 110%,rgba(236,72,153,.18),transparent 70%)}
+nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:22px;padding:14px max(24px,calc(50vw - 560px));background:rgba(7,6,15,.6);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+nav .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;text-decoration:none}
+nav .logo svg{width:24px;height:24px}
+nav .sp{flex:1}nav a.l{color:var(--muted);text-decoration:none;font-size:14px}nav a.l:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:rgba(255,255,255,.05);transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.pri{background:linear-gradient(135deg,var(--a),#5b8cff);border:0;color:#fff;box-shadow:0 10px 30px rgba(124,92,255,.35)}
+.btn svg{width:20px;height:20px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{text-align:center;padding:90px 0 40px}
+.badge{display:inline-block;padding:5px 14px;border-radius:20px;border:1px solid var(--line);color:var(--muted);font-size:13px;margin-bottom:22px}
+h1{font-size:clamp(40px,7vw,76px);line-height:1.02;letter-spacing:-.035em;margin:0 0 18px}
+h1 span{background:linear-gradient(90deg,#c4b5fd,var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:640px;margin:0 auto 34px;color:var(--muted);font-size:19px}
+.ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.hero-shot{margin:56px auto 0;max-width:1060px;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(124,92,255,.15);cursor:zoom-in}
+.hero-shot img{display:block;width:100%}
+section{padding:90px 0 20px}
+h2{font-size:clamp(28px,4vw,42px);letter-spacing:-.025em;margin:0 0 10px;text-align:center}
+.sub{color:var(--muted);text-align:center;margin:0 0 44px}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.f .i{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;margin-bottom:14px;background:linear-gradient(135deg,var(--a),var(--b))}
+.f .i svg{width:22px;height:22px;color:#fff}
+.f h3{margin:0 0 6px;font-size:17px}.f p{margin:0;color:var(--muted);font-size:14.5px}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.g{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in;transition:transform .2s}
+.g:hover{transform:translateY(-4px)}
+.g img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.g figcaption{padding:12px 16px;font-size:14px;color:var(--muted)}.g figcaption b{color:var(--text);display:block;font-size:15px}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.d{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:12px}
+.d.rec{border-color:rgba(124,92,255,.55);box-shadow:0 0 0 1px rgba(124,92,255,.25),0 20px 60px rgba(124,92,255,.12)}
+.d .tag{position:absolute;top:18px;right:18px;font-size:12px;padding:3px 10px;border-radius:10px;background:rgba(124,92,255,.2);color:#c4b5fd}
+.d .os{display:flex;align-items:center;gap:12px}
+.d .os .i{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.06)}
+.d .os .i svg{width:26px;height:26px}
+.d h3{margin:0;font-size:21px}.d small{color:var(--muted)}
+.d ul{margin:4px 0 8px;padding-left:18px;color:var(--muted);font-size:14.5px}
+.d .btn{justify-content:center;margin-top:auto}
+.d .alt{font-size:13px;color:var(--muted);text-align:center}.d .alt a{color:#c4b5fd}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.st::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(124,92,255,.2);color:#c4b5fd;font-weight:700;margin-bottom:12px}
+.st h3{margin:0 0 6px;font-size:16px}.st p{margin:0;color:var(--muted);font-size:14.5px}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:13px;background:rgba(255,255,255,.07);padding:2px 6px;border-radius:6px}
+footer{margin-top:90px;padding:30px 0 50px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}
+#lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:30px;cursor:zoom-out}
+#lb.on{display:flex}#lb img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 30px 100px rgba(0,0,0,.7)}
+#lb .cap{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#ddd}
+#lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:24px;cursor:pointer}
+#lb .p{left:20px}#lb .n{right:20px}
+@media(max-width:640px){nav a.l{display:none}header{padding-top:60px}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<nav>
+  <a class="logo" href="#"><svg viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><path fill="url(#lg)" d="M32 2l7 23 23 7-23 7-7 23-7-23-23-7 23-7z"/></svg>NovaOS</a>
+  <span class="sp"></span>
+  <a class="l" href="#fonctions">Fonctions</a><a class="l" href="#apercu">Aperçu</a><a class="l" href="#telecharger">Télécharger</a><a class="l" href="https://github.com/Elronne2/NovaOS">GitHub</a>
+  <a class="btn pri" href="#telecharger" style="padding:8px 16px">Télécharger</a>
+</nav>
+
+<div class="wrap">
+<header>
+  <div class="badge">Version 1.0 « Orion » · gratuit et open source</div>
+  <h1>Le bureau des<br><span>administrateurs serveur</span></h1>
+  <p class="lead">NovaOS réunit un bureau élégant et vos outils du quotidien : Proxmox, serveurs dédiés, VPS, SSH, réseau, et Nova, un assistant vocal propulsé par Gemini.</p>
+  <div class="ctas">
+    <a class="btn pri" href="#telecharger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>Télécharger NovaOS</a>
+    <a class="btn" href="#apercu">Voir les captures</a>
+  </div>
+  <div class="hero-shot" data-i="0"><img src="img/bureau.jpg" alt="Le bureau NovaOS"></div>
+</header>
+
+<section id="fonctions">
+  <h2>Tout ce qu'il faut, au même endroit</h2>
+  <p class="sub">Pensé pour gérer une infrastructure sans jongler entre dix onglets.</p>
+  <div class="feats">
+    <div class="f"><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M17 14v6M14 17h6"/></svg></div><h3>Proxmox intégré</h3><p>Nœuds, VM, conteneurs et stockage. Démarrez, arrêtez ou redémarrez vos invités en un clic, sur plusieurs datacenters.</p></div>
+    <div class="f"><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3.5" width="18" height="7" rx="2"/><rect x="3" y="13.5" width="18" height="7" rx="2"/></svg></div><h3>Dédiés & VPS</h3><p>Inventaire de vos serveurs avec surveillance : une alerte s'affiche dès qu'une machine ne répond plus.</p></div>
+    <div class="f"><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 4 3-4 3M13 16h5"/></svg></div><h3>Console SSH</h3><p>Un vrai terminal SSH dans une fenêtre, par mot de passe ou clé privée.</p></div>
+    <div class="f"><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v4.5L6.5 17M12 11.5l5.5 5.5"/></svg></div><h3>Outils réseau</h3><p>Ping, test et scan de ports, DNS, calcul de sous-réseau.</p></div>
+    <div class="f"><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></div><h3>Assistant Nova</h3><p>Parlez-lui : « état de mes VM », « le port 443 est-il ouvert ? ». Nova répond et agit, grâce à Gemini.</p></div>
+    <div class="f"><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg></div><h3>Un vrai bureau</h3><p>Barre de menus, Dock, fenêtres, lanceur, recherche rapide, thèmes clair et sombre.</p></div>
+  </div>
+</section>
+
+<section id="apercu">
+  <h2>Aperçu</h2>
+  <p class="sub">Cliquez sur une capture pour l'agrandir.</p>
+  <div class="gal">
+    <figure class="g" data-i="1"><img src="img/login.jpg" alt=""><figcaption><b>Écran de connexion</b>Horloge et session verrouillable.</figcaption></figure>
+    <figure class="g" data-i="2"><img src="img/proxmox.jpg" alt=""><figcaption><b>Proxmox</b>VM, conteneurs et stockage en direct.</figcaption></figure>
+    <figure class="g" data-i="3"><img src="img/serveurs.jpg" alt=""><figcaption><b>Serveurs</b>Dédiés, VPS et hyperviseurs surveillés.</figcaption></figure>
+    <figure class="g" data-i="4"><img src="img/nova.jpg" alt=""><figcaption><b>Nova et Terminal</b>L'assistant toujours à portée de main.</figcaption></figure>
+    <figure class="g" data-i="5"><img src="img/lanceur.jpg" alt=""><figcaption><b>Lanceur</b>Toutes vos applications d'un coup d'œil.</figcaption></figure>
+  </div>
+</section>
+
+<section id="telecharger">
+  <h2>Télécharger NovaOS</h2>
+  <p class="sub">Choisissez votre édition. Les fichiers sont hébergés sur GitHub.</p>
+  <div class="dl">
+    <div class="d rec"><span class="tag">Recommandé</span>
+      <div class="os"><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 15c1.5-4 6.5-4 8 0M9 9h.01M15 9h.01"/></svg></div><div><h3>NovaOS Linux</h3><small>ISO 64 bits · Debian 12</small></div></div>
+      <ul><li>Système complet, démarre en session live</li><li>Installation graphique sur disque</li><li>Clé USB, PC ou VM Proxmox</li></ul>
+      <a class="btn pri" href="https://github.com/Elronne2/NovaOS/releases/latest/download/NovaOS-1.0.0-amd64.iso">Télécharger l'ISO (64 bits)</a>
+      <div class="alt">Ancien PC ? <a href="https://github.com/Elronne2/NovaOS-i686/releases/latest/download/NovaOS-1.0.0-i686.iso">Version 32 bits (i686)</a></div>
+    </div>
+    <div class="d">
+      <div class="os"><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div><h3>NovaOS pour Windows 10</h3><small>Installeur 64 bits</small></div></div>
+      <ul><li>Remplace l'interface de Windows par NovaOS</li><li>Vos logiciels Windows restent utilisables</li><li>Retour à l'interface classique en un clic</li></ul>
+      <a class="btn pri" href="https://github.com/Elronne2/NovaOS/releases/latest/download/NovaOS-1.0.0-x64-nsis.exe">Télécharger l'installeur</a>
+      <div class="alt">Pour essayer sans installer : <a href="https://github.com/Elronne2/NovaOS/releases/latest/download/NovaOS-1.0.0-x64-portable.exe">version portable</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="installer">
+  <h2>Installer en 3 étapes</h2>
+  <p class="sub">Version Linux</p>
+  <div class="steps">
+    <div class="st"><h3>Créer la clé</h3><p>Écrivez l'ISO sur une clé USB avec Rufus, balenaEtcher ou Ventoy, ou montez-la dans une VM.</p></div>
+    <div class="st"><h3>Démarrer</h3><p>NovaOS s'ouvre en session live. Compte : <code>nova</code> / <code>nova</code>.</p></div>
+    <div class="st"><h3>Installer</h3><p>Double-cliquez sur « Installer NovaOS » et suivez l'assistant graphique.</p></div>
+  </div>
+</section>
+
+<footer>© 2026 NovaOS · NovaOS est un logiciel libre (licence MIT) · <a href="https://github.com/Elronne2/NovaOS">Code source</a></footer>
+</div>
+
+<div id="lb"><button class="nav p" aria-label="Précédente">‹</button><img alt=""><button class="nav n" aria-label="Suivante">›</button><div class="cap"></div></div>
+<script>
+const shots=[["img/bureau.jpg","Le bureau NovaOS"],["img/login.jpg","Écran de connexion"],["img/proxmox.jpg","Proxmox"],["img/serveurs.jpg","Serveurs dédiés et VPS"],["img/nova.jpg","Nova et Terminal"],["img/lanceur.jpg","Lanceur"]];
+const lb=document.getElementById('lb'),im=lb.querySelector('img'),cap=lb.querySelector('.cap');let cur=0;
+const show=i=>{cur=(i+shots.length)%shots.length;im.src=shots[cur][0];cap.textContent=shots[cur][1];lb.classList.add('on')};
+document.querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>show(+e.dataset.i));
+lb.onclick=e=>{if(e.target.classList.contains('p'))show(cur-1);else if(e.target.classList.contains('n'))show(cur+1);else lb.classList.remove('on')};
+addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')lb.classList.remove('on');if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
+</script>
+</body>
+</html>
