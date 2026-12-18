@@ -15,7 +15,25 @@ if (Test-Path $exe) {
   Set-ItemProperty -Path $key -Name 'Shell' -Value "`"$exe`" --shell"
   New-Item -ItemType Directory -Force "$env:USERPROFILE\Desktop" | Out-Null
   Copy-Item "$dir\LISEZMOI-NovaOS.txt" "$env:USERPROFILE\Desktop\" -ErrorAction SilentlyContinue
+  # Windows ouvre directement la session : l'écran de verrouillage NovaOS protège la machine
+  $wl = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon'
+  Set-ItemProperty $wl -Name AutoAdminLogon -Value '1'
+  Set-ItemProperty $wl -Name DefaultUserName -Value $env:USERNAME
+  Set-ItemProperty $wl -Name DefaultDomainName -Value $env:COMPUTERNAME
+  Set-ItemProperty $wl -Name DefaultPassword -Value 'nova'
+  Remove-ItemProperty $wl -Name AutoLogonCount -ErrorAction SilentlyContinue
+  # Informations système NovaOS (Paramètres > Système > À propos)
+  $oem = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation'
+  New-Item $oem -Force | Out-Null
+  Set-ItemProperty $oem -Name Manufacturer -Value 'NovaOS'
+  Set-ItemProperty $oem -Name Model -Value 'NovaOS 1.0 « Orion »'
+  Set-ItemProperty $oem -Name SupportURL -Value 'https://github.com/Elronne2/NovaOS'
+  if (Test-Path "$dir\novaos-logo.bmp") { Set-ItemProperty $oem -Name Logo -Value "$dir\novaos-logo.bmp" }
+  # Pas d'écran de verrouillage Windows avant NovaOS
+  $pol = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization'
+  New-Item $pol -Force | Out-Null
+  Set-ItemProperty $pol -Name NoLockScreen -Value 1 -Type DWord
   Write-Host 'NovaOS est maintenant l''interface de cet utilisateur.'
   Stop-Transcript | Out-Null
-  shutdown.exe /l
+  shutdown.exe /r /t 5
 } else { Write-Warning "NovaOS.exe absent : l'interface Windows est conservée."; Stop-Transcript | Out-Null }
