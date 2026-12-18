@@ -1,20 +1,34 @@
-#Requires -RunAsAdministrator
+﻿#Requires -RunAsAdministrator
 # NovaOS : IP publique de la VM + site de téléchargement sur le port 80.
-# Lancer dans PowerShell (administrateur).
+# Lancer dans PowerShell (administrateur). Exemples :
+#   .\vm-site.ps1                    -> IP 96.62.111.42
+#   .\vm-site.ps1 -IP 96.62.111.45   -> autre IP
+#   .\vm-site.ps1 -SansReseau        -> ne touche pas au réseau
+param(
+  [string]$IP = '96.62.111.45',
+  [int]$Prefix = 24,
+  [string]$GW = '96.62.111.1',
+  [string[]]$DNS = @('1.1.1.1', '8.8.8.8'),
+  [switch]$SansReseau
+)
 $ErrorActionPreference = 'Stop'
-$IP = '96.62.111.45'; $Prefix = 24; $GW = '96.62.111.1'; $DNS = '1.1.1.1', '8.8.8.8'
 $Site = 'C:\NovaOS-Site'
+try { Start-Transcript -Path 'C:\NovaOS-Site-install.log' -Append | Out-Null } catch { }
 
-Write-Host '> Réseau'
-$nic = Get-NetAdapter | Where-Object Status -eq 'Up' | Sort-Object ifIndex | Select-Object -First 1
-if (-not $nic) { throw 'Aucune carte réseau active.' }
-Set-NetIPInterface -InterfaceIndex $nic.ifIndex -Dhcp Disabled -ErrorAction SilentlyContinue
-Get-NetIPAddress -InterfaceIndex $nic.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue | Remove-NetIPAddress -Confirm:$false -ErrorAction SilentlyContinue
-Get-NetRoute -InterfaceIndex $nic.ifIndex -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Remove-NetRoute -Confirm:$false -ErrorAction SilentlyContinue
-New-NetIPAddress -InterfaceIndex $nic.ifIndex -IPAddress $IP -PrefixLength $Prefix -DefaultGateway $GW | Out-Null
-Set-DnsClientServerAddress -InterfaceIndex $nic.ifIndex -ServerAddresses $DNS
-Start-Sleep 3
-if (-not (Test-Connection $GW -Count 2 -Quiet)) { Write-Warning "La passerelle $GW ne répond pas." }
+if ($SansReseau) {
+  Write-Host '> Réseau : inchangé (-SansReseau)'
+} else {
+  Write-Host "> Réseau : $IP/$Prefix, passerelle $GW"
+  $nic = Get-NetAdapter | Where-Object Status -eq 'Up' | Sort-Object ifIndex | Select-Object -First 1
+  if (-not $nic) { throw 'Aucune carte réseau active.' }
+  Set-NetIPInterface -InterfaceIndex $nic.ifIndex -Dhcp Disabled -ErrorAction SilentlyContinue
+  Get-NetIPAddress -InterfaceIndex $nic.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue | Remove-NetIPAddress -Confirm:$false -ErrorAction SilentlyContinue
+  Get-NetRoute -InterfaceIndex $nic.ifIndex -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Remove-NetRoute -Confirm:$false -ErrorAction SilentlyContinue
+  New-NetIPAddress -InterfaceIndex $nic.ifIndex -IPAddress $IP -PrefixLength $Prefix -DefaultGateway $GW | Out-Null
+  Set-DnsClientServerAddress -InterfaceIndex $nic.ifIndex -ServerAddresses $DNS
+  Start-Sleep 3
+  if (-not (Test-Connection $GW -Count 2 -Quiet)) { Write-Warning "La passerelle $GW ne répond pas." }
+}
 
 Write-Host '> Téléchargement du site'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -30,11 +44,24 @@ Copy-Item "$src\*" $Site -Recurse -Force
 Write-Host '> Serveur web (IIS)'
 $iis = $false
 try {
-  Enable-WindowsOptionalFeature -Online -FeatureName IIS-WebServerRole, IIS-WebServer, IIS-StaticContent, IIS-DefaultDocument -All -NoRestart | Out-Null
+  $feats = 'IIS-WebServerRole', 'IIS-WebServer', 'IIS-CommonHttpFeatures', 'IIS-StaticContent', 'IIS-DefaultDocument'
+  foreach ($f in $feats) {
+    $st = (Get-WindowsOptionalFeature -Online -FeatureName $f).State
+    if ($st -ne 'Enabled') { Write-Host "  activation $f"; Enable-WindowsOptionalFeature -Online -FeatureName $f -All -NoRestart | Out-Null }
+  }
+  # attendre le service W3SVC (créé par l'activation d'IIS)
+  for ($i = 0; $i -lt 60 -and -not (Get-Service W3SVC -ErrorAction SilentlyContinue); $i++) { Start-Sleep 2 }
+  Set-Service W3SVC -StartupType Automatic
+  Start-Service W3SVC
+  (Get-Service W3SVC).WaitForStatus('Running', [TimeSpan]::FromSeconds(60))
   Import-Module WebAdministration
+  if (-not (Test-Path 'IIS:\Sites\Default Web Site')) { New-Website -Name 'Default Web Site' -Port 80 -PhysicalPath $Site | Out-Null }
   Set-ItemProperty 'IIS:\Sites\Default Web Site' -Name physicalPath -Value $Site
+  # type MIME pour les ISO (sinon IIS renvoie 404.3)
+  $mime = Get-WebConfigurationProperty -PSPath 'IIS:\' -Filter 'system.webServer/staticContent' -Name '.' | Select-Object -ExpandProperty Collection | Where-Object fileExtension -eq '.iso'
+  if (-not $mime) { Add-WebConfigurationProperty -PSPath 'IIS:\' -Filter 'system.webServer/staticContent' -Name '.' -Value @{ fileExtension = '.iso'; mimeType = 'application/octet-stream' } }
   & icacls $Site /grant 'IIS_IUSRS:(OI)(CI)RX' | Out-Null
-  Start-Service W3SVC; Start-Website 'Default Web Site' -ErrorAction SilentlyContinue
+  Start-Website 'Default Web Site' -ErrorAction SilentlyContinue
   $iis = $true
 } catch { Write-Warning "IIS indisponible ($($_.Exception.Message)) : serveur Node de secours." }
 
@@ -62,4 +89,7 @@ Write-Host '> Pare-feu : port 80'
 if (-not (Get-NetFirewallRule -DisplayName 'NovaOS Site HTTP' -ErrorAction SilentlyContinue)) {
   New-NetFirewallRule -DisplayName 'NovaOS Site HTTP' -Direction Inbound -Protocol TCP -LocalPort 80 -Action Allow | Out-Null
 }
-Write-Host "OK : site en ligne sur http://$IP/"
+$url = if ($SansReseau) { 'http://localhost/' } else { "http://$IP/" }
+try { $c = (Invoke-WebRequest 'http://localhost/' -UseBasicParsing -TimeoutSec 10).StatusCode; Write-Host "Test local : HTTP $c" } catch { Write-Warning "Test local en échec : $($_.Exception.Message)" }
+Write-Host "OK : site en ligne sur $url (journal : C:\NovaOS-Site-install.log)"
+try { Stop-Transcript | Out-Null } catch { }
