@@ -32,7 +32,7 @@ async function detectBackend() {
 }
 
 /* ---------- préférences ---------- */
-const prefs = Object.assign({ wallpaper: 'wp-nebula', accent: '#7c5cff', light: false, autohideDock: false, user: 'PrivaHost' }, store.get('prefs', {}));
+const prefs = Object.assign({ wallpaper: 'wp-nebula', accent: '#7c5cff', light: false, autohideDock: false, user: 'Utilisateur' }, store.get('prefs', {}));
 function applyPrefs() {
   $('#wallpaper').className = prefs.wallpaper;
   document.documentElement.style.setProperty('--accent', prefs.accent);
@@ -256,7 +256,7 @@ function toast(title, text, icon = 'nova', ms = 4500) {
 const VFS = {
   tree: store.get('vfs', null) || {
     'Bureau': { 'Bienvenue.txt': 'Bienvenue sur NovaOS !\n\nNovaOS est un bureau pensé pour administrer des serveurs :\n- Proxmox : gère tes VM et conteneurs\n- Serveurs : inventaire de tes dédiés et VPS\n- Console SSH : connecte-toi à n\'importe quel serveur\n- Outils réseau : ping, ports, DNS, calcul de sous-réseau\n- Nova : ton assistant (Gemini) — Ctrl+Espace\n' },
-    'Documents': { 'Projets': { 'privahost.txt': 'Hébergeur PrivaHost — privahost.fr', 'oxibill.txt': 'OxiBill — facturation' }, 'Checklist serveur.txt': '1. Mises à jour\n2. Pare-feu\n3. Sauvegardes\n4. Supervision' },
+    'Documents': { 'Projets': {}, 'Checklist serveur.txt': '1. Mises à jour\n2. Pare-feu\n3. Sauvegardes\n4. Supervision' },
     'Téléchargements': {},
     'Images': { 'fond-nebuleuse.png': '[image]', 'capture.png': '[image]' },
     'Scripts': { 'backup.sh': '#!/bin/bash\nvzdump --all --mode snapshot --storage local --compress zstd\n', 'update.sh': '#!/bin/bash\napt update && apt -y full-upgrade\n' },
@@ -307,7 +307,7 @@ async function refreshAuth() {
   try {
     const st = await api('/api/auth/status');
     AUTH = { real: true, setup: !st.hasPassword };
-    if (st.user) { prefs.user = prefs.user === 'PrivaHost' ? st.user : prefs.user; applyPrefs(); }
+    if (st.user) { prefs.user = prefs.user === 'Utilisateur' ? st.user : prefs.user; applyPrefs(); }
   } catch { AUTH = { real: false, setup: false }; }
   $('#lg-hint').textContent = !AUTH.real ? "Maquette : n'importe quel mot de passe fonctionne"
     : AUTH.setup ? 'Première connexion : choisis le mot de passe de NovaOS' : 'Entre ton mot de passe NovaOS';
