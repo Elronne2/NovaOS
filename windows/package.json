@@ -40,19 +40,26 @@
       "target": [
         "nsis",
         "portable"
-      ],
-      "artifactName": "NovaOS-${version}-${arch}-${target}.${ext}"
+      ]
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "perMachine": false,
-      "shortcutName": "NovaOS"
+      "shortcutName": "NovaOS",
+      "artifactName": "NovaOS-${version}-${arch}-nsis.${ext}"
+    },
+    "portable": {
+      "artifactName": "NovaOS-${version}-${arch}-portable.${ext}"
     }
   },
   "author": {
     "name": "PrivaHost",
     "email": "admin@privahost.fr"
   },
-  "homepage": "https://privahost.fr"
+  "homepage": "https://privahost.fr",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Elronne2/NovaOS.git"
+  }
 }
