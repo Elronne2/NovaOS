@@ -1,5 +1,5 @@
 // NovaOS pour Windows 10 — démarre novad et affiche le bureau en plein écran.
-const { app, BrowserWindow, shell, ipcMain, globalShortcut, dialog } = require('electron');
+const { app, BrowserWindow, WebContentsView, shell, ipcMain, globalShortcut, dialog } = require('electron');
 const path = require('path');
 const { spawn } = require('child_process');
 
@@ -22,6 +22,25 @@ function createWindow() {
 
 // Pont « natif » : lancer des programmes Windows depuis NovaOS
 ipcMain.handle('nova:open-external', (_e, url) => /^https?:\/\//.test(url) && shell.openExternal(url));
+// Navigateur : vraie fenêtre Chromium (moteur d'Electron) avec barre d'adresse
+function openBrowser(url) {
+  if (!/^https?:\/\//.test(url || '')) url = 'https://duckduckgo.com';
+  const bw = new BrowserWindow({ width: 1280, height: 820, title: 'Navigateur NovaOS', backgroundColor: '#15131f', autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, 'browser-preload.js'), contextIsolation: true, sandbox: true } });
+  bw.loadFile(path.join(__dirname, 'browser.html'));
+  const view = new WebContentsView(); bw.contentView.addChildView(view);
+  const BAR = 46; const fit = () => { const [w, h] = bw.getContentSize(); view.setBounds({ x: 0, y: BAR, width: w, height: h - BAR }); };
+  bw.on('resize', fit); fit();
+  const wc = view.webContents; wc.loadURL(url);
+  const sync = () => !bw.isDestroyed() && bw.webContents.send('nav', { url: wc.getURL(), title: wc.getTitle(), back: wc.navigationHistory.canGoBack(), fwd: wc.navigationHistory.canGoForward() });
+  wc.on('did-navigate', sync); wc.on('did-navigate-in-page', sync); wc.on('page-title-updated', (e, t) => { bw.setTitle(t + ' — Navigateur NovaOS'); sync(); });
+  wc.setWindowOpenHandler(({ url }) => { wc.loadURL(url); return { action: 'deny' }; });
+  bw.webContents.ipc.on('go', (e, u) => { if (!/^https?:\/\//.test(u)) u = u.includes('.') && !u.includes(' ') ? 'https://' + u : 'https://duckduckgo.com/?q=' + encodeURIComponent(u); wc.loadURL(u); });
+  bw.webContents.ipc.on('back', () => wc.navigationHistory.canGoBack() && wc.navigationHistory.goBack());
+  bw.webContents.ipc.on('fwd', () => wc.navigationHistory.canGoForward() && wc.navigationHistory.goForward());
+  bw.webContents.ipc.on('reload', () => wc.reload());
+}
+ipcMain.handle('nova:browser', (_e, url) => { openBrowser(url); return true; });
 ipcMain.handle('nova:launch', (_e, target) => {
   const allowed = { explorer: 'explorer.exe', taskmgr: 'taskmgr.exe', cmd: 'cmd.exe', powershell: 'powershell.exe', control: 'control.exe', notepad: 'notepad.exe' };
   const exe = allowed[target]; if (!exe) return false;

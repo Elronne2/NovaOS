@@ -21,7 +21,7 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "fr.privahost.novaos",
+    "appId": "org.novaos.desktop",
     "productName": "NovaOS",
     "files": [
       "main.js",
@@ -54,10 +54,8 @@
     }
   },
   "author": {
-    "name": "PrivaHost",
-    "email": "admin@privahost.fr"
+    "name": "NovaOS"
   },
-  "homepage": "https://privahost.fr",
   "repository": {
     "type": "git",
     "url": "https://github.com/Elronne2/NovaOS.git"
