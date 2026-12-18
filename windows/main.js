@@ -21,7 +21,7 @@ function createWindow() {
 }
 
 // Pont « natif » : lancer des programmes Windows depuis NovaOS
-ipcMain.handle('nova:open-external', (_e, url) => /^https?:\/\//.test(url) && shell.openExternal(url));
+ipcMain.handle('nova:open-external', (_e, url) => (/^https?:\/\//.test(url) || url === 'ms-windows-store://home') && shell.openExternal(url));
 // Navigateur : vraie fenêtre Chromium (moteur d'Electron) avec barre d'adresse
 function openBrowser(url) {
   if (!/^https?:\/\//.test(url || '')) url = 'https://duckduckgo.com';
