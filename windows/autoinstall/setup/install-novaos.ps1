@@ -9,6 +9,13 @@ if ($setup) {
   Write-Host "Installation de $($setup.Name)…"
   Start-Process $setup.FullName -ArgumentList '/S' -Wait
 } else { Write-Warning "Installeur NovaOS introuvable dans $dir" }
+# Outils recommandés (si winget et Internet sont disponibles)
+if (Get-Command winget -ErrorAction SilentlyContinue) {
+  foreach ($id in 'Microsoft.VisualStudioCode','KDE.Kdenlive') {
+    Write-Host "Installation de $id…"
+    winget install --id $id -e --silent --accept-package-agreements --accept-source-agreements | Out-Null
+  }
+}
 $exe = Join-Path $env:LOCALAPPDATA 'Programs\NovaOS\NovaOS.exe'
 if (Test-Path $exe) {
   $key = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Winlogon'
