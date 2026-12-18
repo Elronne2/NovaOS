@@ -28,9 +28,16 @@ lb config \
   --iso-volume "NovaOS $VERSION" \
   --iso-publisher "NovaOS" \
   --memtest none \
+  --chroot-squashfs-compression-type xz \
   --bootappend-live "boot=live components quiet splash hostname=novaos username=nova locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris"
 lb build
 mkdir -p "$ROOT/dist"
 mv -f live-image-amd64.hybrid.iso "$ROOT/dist/NovaOS-$VERSION-amd64.iso"
-( cd "$ROOT/dist" && sha256sum "NovaOS-$VERSION-amd64.iso" > "NovaOS-$VERSION-amd64.iso.sha256" )
+( cd "$ROOT/dist" && sha256sum "NovaOS-$VERSION-amd64.iso" > "NovaOS-$VERSION-amd64.iso.sha256"
+  # GitHub refuse les fichiers de plus de 2 Go : on découpe si besoin
+  if [ "$(stat -c %s "NovaOS-$VERSION-amd64.iso")" -ge 2000000000 ]; then
+    split -b 1900M -d "NovaOS-$VERSION-amd64.iso" "NovaOS-$VERSION-amd64.iso.part"
+    rm -f "NovaOS-$VERSION-amd64.iso"
+    echo "Assembler : cat NovaOS-$VERSION-amd64.iso.part* > NovaOS-$VERSION-amd64.iso  (Windows : copy /b NovaOS-$VERSION-amd64.iso.part00+NovaOS-$VERSION-amd64.iso.part01 NovaOS-$VERSION-amd64.iso)" > LISEZMOI-ISO-en-parties.txt
+  fi )
 echo "ISO prête : dist/NovaOS-$VERSION-amd64.iso"
