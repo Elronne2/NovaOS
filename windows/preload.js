@@ -4,5 +4,6 @@ contextBridge.exposeInMainWorld('novaNative', {
   openExternal: url => ipcRenderer.invoke('nova:open-external', url),
   launch: target => ipcRenderer.invoke('nova:launch', target),
   power: action => ipcRenderer.invoke('nova:power', action),
-  openBrowser: url => ipcRenderer.invoke('nova:browser', url)
+  openBrowser: url => ipcRenderer.invoke('nova:browser', url),
+  showWindows: () => ipcRenderer.invoke('nova:show-windows')
 });

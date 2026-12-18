@@ -22,7 +22,9 @@ function createWindow() {
   });
   if (AS_SHELL) {
     const { screen } = require('electron');
-    const fit = () => win.setBounds(screen.getPrimaryDisplay().bounds);
+    // Zone de travail moins 1 px : sinon Windows considère la fenêtre comme « plein écran »
+    // et la garde au-dessus des autres programmes (PowerShell, Chrome… restaient cachés).
+    const fit = () => { const a = screen.getPrimaryDisplay().workArea; win.setBounds({ x: a.x, y: a.y, width: a.width, height: a.height - 1 }); };
     fit(); screen.on('display-metrics-changed', fit);
     win.setAlwaysOnTop(false);
   }
@@ -31,8 +33,21 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
 }
 
+// En mode bureau, NovaOS passe derrière le programme qu'il vient d'ouvrir
+function stepBack() { if (AS_SHELL && win && !win.isDestroyed()) { win.setAlwaysOnTop(false); win.blur(); } }
+// Lance un exécutable comme le ferait l'Explorateur (« start » ouvre une vraie fenêtre au premier plan)
+function startExe(exe, args = []) {
+  spawn('cmd.exe', ['/d', '/c', 'start', '""', exe, ...args], { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true }).unref();
+  setTimeout(stepBack, 400);
+}
+
 // Pont « natif » : lancer des programmes Windows depuis NovaOS
-ipcMain.handle('nova:open-external', (_e, url) => (/^https?:\/\//.test(url) || url === 'ms-windows-store://home') && shell.openExternal(url));
+ipcMain.handle('nova:open-external', async (_e, url) => {
+  if (!(/^https?:\/\//.test(url) || url === 'ms-windows-store://home')) return false;
+  await shell.openExternal(url); setTimeout(stepBack, 400); return true;
+});
+// « Afficher les fenêtres » : NovaOS se réduit ; Ctrl+Alt+N le fait revenir
+ipcMain.handle('nova:show-windows', () => { if (win && !win.isDestroyed()) win.minimize(); return true; });
 // Navigateur : vraie fenêtre Chromium (moteur d'Electron) avec barre d'adresse
 function openBrowser(url) {
   if (!/^https?:\/\//.test(url || '')) url = 'https://duckduckgo.com';
@@ -50,12 +65,14 @@ function openBrowser(url) {
   bw.webContents.ipc.on('back', () => wc.navigationHistory.canGoBack() && wc.navigationHistory.goBack());
   bw.webContents.ipc.on('fwd', () => wc.navigationHistory.canGoForward() && wc.navigationHistory.goForward());
   bw.webContents.ipc.on('reload', () => wc.reload());
+  stepBack(); bw.focus();
 }
 ipcMain.handle('nova:browser', (_e, url) => { openBrowser(url); return true; });
 ipcMain.handle('nova:launch', (_e, target) => {
   const allowed = { explorer: 'explorer.exe', taskmgr: 'taskmgr.exe', cmd: 'cmd.exe', powershell: 'powershell.exe', control: 'control.exe', notepad: 'notepad.exe' };
   const exe = allowed[target]; if (!exe) return false;
-  spawn(exe, [], { detached: true, stdio: 'ignore' }).unref(); return true;
+  // spawn détaché sans console ne créait aucune fenêtre visible : on passe par « start »
+  startExe(exe); return true;
 });
 ipcMain.handle('nova:power', async (_e, action) => {
   const args = { shutdown: ['/s', '/t', '0'], restart: ['/r', '/t', '0'], logoff: ['/l'] }[action];
@@ -68,6 +85,8 @@ ipcMain.handle('nova:power', async (_e, action) => {
 app.whenReady().then(() => {
   setTimeout(createWindow, 300);
   // issue de secours : Ctrl+Alt+E relance l'Explorateur Windows classique
-  globalShortcut.register('Control+Alt+E', () => spawn('explorer.exe', [], { detached: true, stdio: 'ignore' }).unref());
+  globalShortcut.register('Control+Alt+E', () => startExe('explorer.exe'));
+  // Ctrl+Alt+N : faire revenir le bureau NovaOS au premier plan
+  globalShortcut.register('Control+Alt+N', () => { if (win && !win.isDestroyed()) { win.restore(); win.show(); win.focus(); } });
 });
 app.on('window-all-closed', () => { if (!AS_SHELL) app.quit(); else createWindow(); });
