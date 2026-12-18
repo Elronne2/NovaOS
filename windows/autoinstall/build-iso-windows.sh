@@ -57,6 +57,9 @@ else
   fi
 fi
 
+echo "> Google Chrome intégré à l'ISO (installeur entreprise hors ligne)"
+curl -fL "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi" -o "$DEST/GoogleChrome.msi" || echo "Attention : Chrome non téléchargé, il sera installé par winget au premier démarrage."
+
 echo "> Création de $OUT (démarrage BIOS + UEFI)"
 xorriso -as mkisofs -iso-level 3 -J -joliet-long -D -N -relaxed-filenames \
   -V "WIN10_NOVAOS" \
