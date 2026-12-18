@@ -1,5 +1,9 @@
 // NovaOS pour Windows 10 — démarre novad et affiche le bureau en plein écran.
 const { app, BrowserWindow, WebContentsView, shell, ipcMain, globalShortcut, dialog } = require('electron');
+// VM / pas de GPU : rendu logiciel, sinon fenêtres blanches
+app.disableHardwareAcceleration();
+app.commandLine.appendSwitch('disable-gpu');
+app.commandLine.appendSwitch('disable-gpu-compositing');
 const path = require('path');
 const { spawn } = require('child_process');
 
