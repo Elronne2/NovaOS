@@ -4,12 +4,18 @@
 .bar{height:46px;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid rgba(255,255,255,.1)}
 button{width:32px;height:30px;border:0;border-radius:8px;background:rgba(255,255,255,.07);color:#ecebf5;cursor:pointer;font-size:15px}
 button:disabled{opacity:.35}input{flex:1;height:30px;border-radius:15px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#ecebf5;padding:0 14px;outline:0}
-input:focus{border-color:#7c5cff}</style></head><body>
+input:focus{border-color:#7c5cff}
+#err{display:none;height:calc(100vh - 47px);flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:0 24px;box-sizing:border-box}
+#err h1{font-size:22px;margin:0}#err p{margin:0;color:#a9a6c0;max-width:460px;line-height:1.5}#err code{color:#7f7b99}
+#err button{width:auto;padding:0 18px;margin-top:8px;background:#7c5cff}</style></head><body>
 <div class="bar"><button id="b" title="Précédent">‹</button><button id="f" title="Suivant">›</button><button id="r" title="Actualiser">↻</button>
 <form id="fm" style="flex:1;display:flex"><input id="u" spellcheck="false"></form></div>
+<div id="err" role="alert"><h1>Page impossible à ouvrir</h1><p>Vérifie l'adresse et la connexion Internet (icône Wi-Fi de la barre NovaOS).</p><code id="ec"></code><button id="rt">Réessayer</button></div>
 <script>
 const $=i=>document.getElementById(i);
 $('b').onclick=()=>nav.back();$('f').onclick=()=>nav.fwd();$('r').onclick=()=>nav.reload();
+$('rt').onclick=()=>nav.reload();
 $('fm').onsubmit=e=>{e.preventDefault();nav.go($('u').value.trim())};
-nav.on(d=>{if(document.activeElement!==$('u'))$('u').value=d.url;$('b').disabled=!d.back;$('f').disabled=!d.fwd});
+nav.on(d=>{if(document.activeElement!==$('u'))$('u').value=d.url;$('b').disabled=!d.back;$('f').disabled=!d.fwd;
+$('err').style.display=d.error?'flex':'none';$('ec').textContent=d.error||''});
 </script></body></html>

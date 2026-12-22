@@ -5,4 +5,5 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'novad'), { recursive: true });
 fs.cpSync(path.join(__dirname, '..', 'shell'), path.join(out, 'shell'), { recursive: true });
 for (const f of ['server.js', 'netcfg.js']) fs.copyFileSync(path.join(__dirname, '..', 'novad', f), path.join(out, 'novad', f));
+fs.writeFileSync(path.join(out, 'VERSION'), require('./package.json').version + '\n');
 console.log('Fichiers NovaOS copiés dans app/');

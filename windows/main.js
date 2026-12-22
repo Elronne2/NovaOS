@@ -1,9 +1,11 @@
 // NovaOS pour Windows 10 — démarre novad et affiche le bureau en plein écran.
-const { app, BrowserWindow, WebContentsView, shell, ipcMain, globalShortcut, dialog } = require('electron');
-// VM / pas de GPU : rendu logiciel, sinon fenêtres blanches
-app.disableHardwareAcceleration();
-app.commandLine.appendSwitch('disable-gpu');
-app.commandLine.appendSwitch('disable-gpu-compositing');
+const { app, BrowserWindow, WebContentsView, session, shell, ipcMain, globalShortcut, dialog } = require('electron');
+// L'accélération graphique reste active (Chromium passe seul en rendu logiciel sans carte graphique).
+// En cas de souci d'affichage : NovaOS.exe --sans-gpu
+if (process.argv.includes('--sans-gpu')) app.disableHardwareAcceleration();
+// Une seule instance : une deuxième planterait sur le port de novad déjà pris
+if (!app.requestSingleInstanceLock()) { app.exit(0); process.exit(0); }
+app.on('second-instance', () => { if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.focus(); } });
 const path = require('path');
 const { spawn } = require('child_process');
 
@@ -48,23 +50,47 @@ ipcMain.handle('nova:open-external', async (_e, url) => {
 });
 // « Afficher les fenêtres » : NovaOS se réduit ; Ctrl+Alt+N le fait revenir
 ipcMain.handle('nova:show-windows', () => { if (win && !win.isDestroyed()) win.minimize(); return true; });
+// Autorisations des sites : micro, caméra et position sont demandées, le reste est refusé
+let webSes;
+function webSession() {
+  if (webSes) return webSes;
+  webSes = session.fromPartition('persist:navigateur');
+  const labels = { media: 'utiliser le micro ou la caméra', geolocation: 'connaître ta position' };
+  webSes.setPermissionRequestHandler(async (wc, perm, cb) => {
+    if (['fullscreen', 'pointerLock', 'clipboard-sanitized-write'].includes(perm)) return cb(true);
+    if (!labels[perm]) return cb(false);
+    let site = ''; try { site = new URL(wc.getURL()).host; } catch { }
+    const r = await dialog.showMessageBox({ type: 'question', buttons: ['Refuser', 'Autoriser'], defaultId: 0, cancelId: 0, message: `${site} veut ${labels[perm]}.` });
+    cb(r.response === 1);
+  });
+  return webSes;
+}
 // Navigateur : vraie fenêtre Chromium (moteur d'Electron) avec barre d'adresse
 function openBrowser(url) {
   if (!/^https?:\/\//.test(url || '')) url = 'https://duckduckgo.com';
   const bw = new BrowserWindow({ width: 1280, height: 820, title: 'Navigateur NovaOS', backgroundColor: '#15131f', autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'browser-preload.js'), contextIsolation: true, sandbox: true } });
   bw.loadFile(path.join(__dirname, 'browser.html'));
-  const view = new WebContentsView(); bw.contentView.addChildView(view);
+  // Session séparée du bureau : les sites n'ont accès ni à ses données ni à ses autorisations
+  const view = new WebContentsView({ webPreferences: { session: webSession(), contextIsolation: true, sandbox: true } });
+  bw.contentView.addChildView(view);
   const BAR = 46; const fit = () => { const [w, h] = bw.getContentSize(); view.setBounds({ x: 0, y: BAR, width: w, height: h - BAR }); };
   bw.on('resize', fit); fit();
-  const wc = view.webContents; wc.loadURL(url);
-  const sync = () => !bw.isDestroyed() && bw.webContents.send('nav', { url: wc.getURL(), title: wc.getTitle(), back: wc.navigationHistory.canGoBack(), fwd: wc.navigationHistory.canGoForward() });
+  const wc = view.webContents; const load = u => wc.loadURL(u).catch(() => { });
+  let error = '', failedUrl = '';
+  const sync = () => !bw.isDestroyed() && bw.webContents.send('nav', { url: failedUrl || wc.getURL() || url, error, title: wc.getTitle(), back: wc.navigationHistory.canGoBack(), fwd: wc.navigationHistory.canGoForward() });
+  // Page introuvable ou pas d'Internet : message clair au lieu d'une page blanche
+  wc.on('did-start-navigation', d => { if (d.isMainFrame && !d.isSameDocument) { error = failedUrl = ''; view.setVisible(true); sync(); } });
+  wc.on('did-fail-load', (_e, code, desc, u, isMain) => { if (!isMain || code === -3) return; error = desc || String(code); failedUrl = u; view.setVisible(false); sync(); });
+  bw.webContents.on('did-finish-load', sync);
   wc.on('did-navigate', sync); wc.on('did-navigate-in-page', sync); wc.on('page-title-updated', (e, t) => { bw.setTitle(t + ' — Navigateur NovaOS'); sync(); });
-  wc.setWindowOpenHandler(({ url }) => { wc.loadURL(url); return { action: 'deny' }; });
-  bw.webContents.ipc.on('go', (e, u) => { if (!/^https?:\/\//.test(u)) u = u.includes('.') && !u.includes(' ') ? 'https://' + u : 'https://duckduckgo.com/?q=' + encodeURIComponent(u); wc.loadURL(u); });
+  wc.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) load(url); return { action: 'deny' }; });
+  bw.webContents.ipc.on('go', (e, u) => { if (!/^https?:\/\//.test(u)) u = u.includes('.') && !u.includes(' ') ? 'https://' + u : 'https://duckduckgo.com/?q=' + encodeURIComponent(u); load(u); });
   bw.webContents.ipc.on('back', () => wc.navigationHistory.canGoBack() && wc.navigationHistory.goBack());
   bw.webContents.ipc.on('fwd', () => wc.navigationHistory.canGoForward() && wc.navigationHistory.goForward());
-  bw.webContents.ipc.on('reload', () => wc.reload());
+  bw.webContents.ipc.on('reload', () => failedUrl ? load(failedUrl) : wc.reload());
+  bw.on('closed', () => { if (!wc.isDestroyed()) wc.close(); });   // coupe aussi le son de la page
+  load(url);
   stepBack(); bw.focus();
 }
 ipcMain.handle('nova:browser', (_e, url) => { openBrowser(url); return true; });
