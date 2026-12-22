@@ -213,20 +213,23 @@ addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==
 /* Derniers fichiers publiés : lus sur GitHub, donc toujours à jour. Sans réponse, les boutons mènent à la page des versions. */
 const size=n=>n>=1e9?(n/1e9).toFixed(2).replace('.',',')+' Go':n>=1e6?Math.round(n/1e6)+' Mo':Math.ceil(n)+' octets';
 const link=(a,label,pri)=>{const e=document.createElement('a');e.href=a.browser_download_url;e.className=pri?'btn pri':'file';e.append(label);const s=document.createElement('span');s.textContent=pri?'· '+size(a.size):size(a.size);if(pri)s.style.opacity=.8;e.append(s);return e};
-const latest=async r=>{const x=await fetch('https://api.github.com/repos/Elronne2/'+r+'/releases/latest');if(!x.ok)throw 0;return x.json()};
+const releases=async r=>{const x=await fetch('https://api.github.com/repos/Elronne2/'+r+'/releases?per_page=8');if(!x.ok)throw 0;return (await x.json()).filter(v=>!v.draft&&!v.prerelease)};
+/* une version en cours de fabrication n'a pas encore ses fichiers : on prend la dernière qui les a */
+const newest=(l,re)=>(l.find(v=>v.assets.some(a=>re.test(a.name)))||{assets:[]});
 const fill=(id,l)=>{l=l.filter(Boolean);if(l.length)document.getElementById(id).replaceChildren(...l)};
 const has=(as,re)=>as.find(a=>re.test(a.name));
-latest('NovaOS').then(r=>{
-  document.querySelectorAll('.ver').forEach(e=>e.textContent=r.tag_name.replace(/^v/,''));
-  const as=r.assets,iso=has(as,/amd64\.iso$/),parts=as.filter(a=>/amd64\.iso\.part\d+$/.test(a.name)).sort((a,b)=>a.name<b.name?-1:1),sha=has(as,/amd64\.iso\.sha256$/);
+releases('NovaOS').then(l=>{
+  const lin=newest(l,/amd64\.iso(\.part00)?$/),win=newest(l,/nsis\.exe$/),vers=lin.tag_name||win.tag_name;if(!vers)return;
+  document.querySelectorAll('.ver').forEach(e=>e.textContent=vers.replace(/^v/,''));
+  const as=lin.assets,iso=has(as,/amd64\.iso$/),parts=as.filter(a=>/amd64\.iso\.part\d+$/.test(a.name)).sort((a,b)=>a.name<b.name?-1:1),sha=has(as,/amd64\.iso\.sha256$/);
   if(iso)fill('f-linux',[link(iso,"Télécharger l'ISO",1),sha&&link(sha,'Empreinte SHA-256')]);
   else if(parts.length){fill('f-linux',[...parts.map((p,i)=>link(p,'Partie '+(i+1)+' sur '+parts.length,1)),sha&&link(sha,'Empreinte SHA-256')]);
     const n=parts[0].name.replace(/\.part\d+$/,'');document.getElementById('asm').hidden=false;
     document.getElementById('asm-win').textContent='copy /b '+parts.map(p=>p.name).join('+')+' '+n;document.getElementById('asm-nix').textContent='cat '+n+'.part* > '+n}
-  const ns=has(as,/nsis\.exe$/),po=has(as,/portable\.exe$/);
+  const ns=has(win.assets,/nsis\.exe$/),po=has(win.assets,/portable\.exe$/);
   if(ns)fill('f-win',[link(ns,'Installeur',1),po&&link(po,'Version portable')]);
 }).catch(()=>{});
-latest('NovaOS-i686').then(r=>{const i=has(r.assets,/i686\.iso$/),s=has(r.assets,/i686\.iso\.sha256$/);if(i)fill('f-i686',[link(i,"Télécharger l'ISO",1),s&&link(s,'Empreinte SHA-256')])}).catch(()=>{});
+releases('NovaOS-i686').then(l=>{const r=newest(l,/i686\.iso$/),i=has(r.assets,/i686\.iso$/),s=has(r.assets,/i686\.iso\.sha256$/);if(i)fill('f-i686',[link(i,"Télécharger l'ISO",1),s&&link(s,'Empreinte SHA-256')])}).catch(()=>{});
 /* édition conseillée selon l'appareil du visiteur */
 {const ua=navigator.userAgent,k=/Android|iPhone|iPad/.test(ua)?'':/Windows/.test(ua)?'win':/Linux.*(i686|i386)/.test(ua)?'i686':/Linux/.test(ua)?'linux':'';
  if(k){const d=document.getElementById('d-'+k);d.classList.add('rec');d.querySelector('.tag').hidden=false;if(k==='win')document.getElementById('cta').textContent='Télécharger pour Windows';else document.getElementById('cta').textContent='Télécharger pour Linux'}}
