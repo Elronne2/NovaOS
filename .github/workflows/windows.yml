@@ -23,6 +23,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Vérifier les scripts avec Windows PowerShell 5.1
+        shell: powershell
+        working-directory: .
+        run: |
+          $ko = 0
+          Get-ChildItem windows, deploy -Recurse -Filter *.ps1 | Where-Object FullName -notmatch 'node_modules' | ForEach-Object {
+            $e = $null; [void][Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$e)
+            if ($e) { $ko++; Write-Host "KO $($_.Name)"; $e | ForEach-Object { Write-Host "   ligne $($_.Extent.StartLineNumber) : $($_.Message)" } } else { Write-Host "OK $($_.Name)" }
+          }
+          exit $ko
+      - name: Lire les cartes réseau sur un vrai Windows
+        run: node ../novad/test/windows-reel.mjs
       - run: npm install --no-audit --no-fund
       - name: Numéro de version (celui de la Release)
         if: startsWith(github.ref, 'refs/tags/v')
@@ -32,7 +44,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Tester le vrai NovaOS.exe avant de publier
-        timeout-minutes: 5
+        timeout-minutes: 8
         run: |
           npm install --no-save --no-audit --no-fund playwright-core@1.49.1
           node test/smoke.mjs dist/win-unpacked/NovaOS.exe
