@@ -1,4 +1,4 @@
-# NovaOS — exécuté automatiquement à la première ouverture de session de Windows.
+﻿# NovaOS — exécuté automatiquement à la première ouverture de session de Windows.
 # Installe NovaOS, en fait l'interface de l'utilisateur, puis ferme la session.
 $ErrorActionPreference = 'Continue'
 $dir = 'C:\Windows\Setup\NovaOS'
@@ -14,7 +14,9 @@ $chrome = Join-Path $dir 'GoogleChrome.msi'
 if (Test-Path $chrome) { Start-Process msiexec.exe -ArgumentList '/i', "`"$chrome`"", '/qn', '/norestart' -Wait }
 # Outils recommandés (si winget et Internet sont disponibles)
 if (Get-Command winget -ErrorAction SilentlyContinue) {
-  foreach ($id in 'Google.Chrome','Microsoft.VisualStudioCode','KDE.Kdenlive') {
+  $apps = 'Microsoft.VisualStudioCode','KDE.Kdenlive'
+  if (-not (Test-Path "$env:ProgramFiles\Google\Chrome\Application\chrome.exe")) { $apps = @('Google.Chrome') + $apps }
+  foreach ($id in $apps) {
     Write-Host "Installation de $id…"
     winget install --id $id -e --silent --accept-package-agreements --accept-source-agreements | Out-Null
   }
@@ -25,7 +27,7 @@ if (Test-Path $exe) {
   Set-ItemProperty -Path $key -Name 'Shell' -Value "`"$exe`" --shell"
   New-Item -ItemType Directory -Force "$env:USERPROFILE\Desktop" | Out-Null
   Copy-Item "$dir\LISEZMOI-NovaOS.txt" "$env:USERPROFILE\Desktop\" -ErrorAction SilentlyContinue
-  # Windows ouvre directement la session : l'écran de verrouillage NovaOS protège la machine
+  # Windows ouvre directement la session et arrive sur l'écran de verrouillage NovaOS (confort, pas une protection : voir LISEZMOI)
   $wl = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon'
   Set-ItemProperty $wl -Name AutoAdminLogon -Value '1'
   Set-ItemProperty $wl -Name DefaultUserName -Value $env:USERNAME
@@ -36,7 +38,7 @@ if (Test-Path $exe) {
   $oem = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation'
   New-Item $oem -Force | Out-Null
   Set-ItemProperty $oem -Name Manufacturer -Value 'NovaOS'
-  Set-ItemProperty $oem -Name Model -Value 'NovaOS 1.0 « Orion »'
+  Set-ItemProperty $oem -Name Model -Value 'NovaOS « Orion »'
   Set-ItemProperty $oem -Name SupportURL -Value 'https://github.com/Elronne2/NovaOS'
   if (Test-Path "$dir\novaos-logo.bmp") { Set-ItemProperty $oem -Name Logo -Value "$dir\novaos-logo.bmp" }
   # Pas d'écran de verrouillage Windows avant NovaOS

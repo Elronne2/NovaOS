@@ -1,8 +1,19 @@
-NovaOS sur Windows 10
+﻿NovaOS sur Windows 10
 =====================
-Au démarrage, Windows ouvre la session « nova » et affiche l'écran de verrouillage NovaOS.
-À la première connexion, choisis le mot de passe NovaOS : c'est lui qui protège la machine.
-Compte Windows : nova / nova (ouverture de session automatique).
-Ctrl+Alt+E : relance l'Explorateur Windows classique
+Au démarrage, Windows ouvre seul la session « nova » et affiche l'écran de verrouillage NovaOS.
+À la première connexion, choisis le mot de passe NovaOS.
+
+SÉCURITÉ, À LIRE
+L'écran NovaOS évite les regards indiscrets, mais ce n'est pas une vraie protection : quelqu'un
+devant le PC peut passer par Ctrl+Alt+Suppr et le Gestionnaire des tâches.
+Le compte Windows « nova » a le mot de passe « nova », connu de tous. Pour protéger vraiment le PC :
+  Ctrl+Alt+Suppr > Modifier un mot de passe
+Windows te demandera ensuite ce mot de passe au démarrage, avant NovaOS.
+
+RACCOURCIS
+Ctrl+Alt+E : ouvre l'Explorateur Windows classique
+Ctrl+Alt+N : fait revenir le bureau NovaOS
+Souci d'affichage : lancer NovaOS.exe avec --sans-gpu
+
 Revenir à l'interface Windows : %LOCALAPPDATA%\Programs\NovaOS\resources\scripts\desinstaller-shell.ps1
 Journal d'installation : C:\Windows\Setup\NovaOS\install.log
