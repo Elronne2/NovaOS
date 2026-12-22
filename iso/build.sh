@@ -35,7 +35,7 @@ mkdir -p "$ROOT/dist"
 mv -f live-image-amd64.hybrid.iso "$ROOT/dist/NovaOS-$VERSION-amd64.iso"
 ( cd "$ROOT/dist" && sha256sum "NovaOS-$VERSION-amd64.iso" > "NovaOS-$VERSION-amd64.iso.sha256"
   # GitHub refuse les fichiers de plus de 2 Go : on découpe si besoin
-  if [ "$(stat -c %s "NovaOS-$VERSION-amd64.iso")" -ge 2000000000 ]; then
+  if [ "$(stat -c %s "NovaOS-$VERSION-amd64.iso")" -ge 2147483648 ]; then
     split -b 1900M -d "NovaOS-$VERSION-amd64.iso" "NovaOS-$VERSION-amd64.iso.part"
     rm -f "NovaOS-$VERSION-amd64.iso"
     echo "Assembler : cat NovaOS-$VERSION-amd64.iso.part* > NovaOS-$VERSION-amd64.iso  (Windows : copy /b NovaOS-$VERSION-amd64.iso.part00+NovaOS-$VERSION-amd64.iso.part01 NovaOS-$VERSION-amd64.iso)" > LISEZMOI-ISO-en-parties.txt
