@@ -1,4 +1,4 @@
-<#
+﻿<#
   NovaOS — remplace l'interface Windows (explorer.exe) par NovaOS pour l'utilisateur courant.
   Usage : clic droit > Exécuter avec PowerShell   (ou : powershell -ExecutionPolicy Bypass -File installer-shell.ps1)
   Retour arrière : desinstaller-shell.ps1, ou Ctrl+Alt+Suppr > Gestionnaire des tâches > Fichier > explorer.exe
