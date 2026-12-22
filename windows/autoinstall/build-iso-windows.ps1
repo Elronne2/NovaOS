@@ -1,4 +1,4 @@
-<#
+﻿<#
   Fabrique Windows10-NovaOS.iso sur un PC Windows à partir de TON ISO officiel.
   Prérequis : Windows ADK « Outils de déploiement » (fournit oscdimg.exe).
   Usage : powershell -ExecutionPolicy Bypass -File build-iso-windows.ps1 -Source C:\ISO\Win10.iso [-Setup NovaOS-1.0.0-x64-nsis.exe]
