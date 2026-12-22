@@ -11,9 +11,21 @@ Le compte Windows « nova » a le mot de passe « nova », connu de tous. Pour p
 Windows te demandera ensuite ce mot de passe au démarrage, avant NovaOS.
 
 RACCOURCIS
-Ctrl+Alt+E : ouvre l'Explorateur Windows classique
+Ctrl+Alt+Maj+E : ouvre l'Explorateur Windows classique
 Ctrl+Alt+N : fait revenir le bureau NovaOS
 Souci d'affichage : lancer NovaOS.exe avec --sans-gpu
 
-Revenir à l'interface Windows : %LOCALAPPDATA%\Programs\NovaOS\resources\scripts\desinstaller-shell.ps1
-Journal d'installation : C:\Windows\Setup\NovaOS\install.log
+REVENIR À L'INTERFACE WINDOWS
+Ctrl+Alt+Suppr > Gestionnaire des tâches > Fichier > Exécuter une nouvelle tâche, puis :
+powershell -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\Programs\NovaOS\resources\scripts\desinstaller-shell.ps1"
+Si NovaOS est désinstallé ou ne démarre plus, l'interface Windows revient seule (en 2 minutes au plus).
+
+PC EN WI-FI SEULEMENT
+Windows et NovaOS s'installent sans Internet. Connecte ensuite le Wi-Fi depuis NovaOS.
+Aucun réseau visible : il manque le pilote. Branche un câble, ou un téléphone en partage de connexion USB,
+puis lance Windows Update.
+
+DÉPANNAGE
+PC éteint pendant l'installation de NovaOS : elle reprend à l'ouverture de session suivante.
+Journal : C:\Windows\Setup\NovaOS\install.log
+Installeur NovaOS conservé dans ce même dossier, pour réinstaller sans Internet.

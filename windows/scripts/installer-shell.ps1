@@ -5,14 +5,24 @@
 #>
 $ErrorActionPreference = 'Stop'
 $exe = Join-Path $env:LOCALAPPDATA 'Programs\NovaOS\NovaOS.exe'
-if (-not (Test-Path $exe)) {
-  $exe = Read-Host "NovaOS.exe introuvable dans $exe. Indique le chemin complet de NovaOS.exe"
-  if (-not (Test-Path $exe)) { Write-Error "Fichier introuvable : $exe"; exit 1 }
+if (-not (Test-Path -LiteralPath $exe)) {
+  # « Copier en tant que chemin d'accès » ajoute des guillemets : on les retire
+  $exe = (Read-Host "NovaOS.exe introuvable dans $exe. Indique le chemin complet de NovaOS.exe").Trim().Trim('"')
+  if (-not $exe -or -not (Test-Path -LiteralPath $exe -PathType Leaf)) { Write-Host "Fichier introuvable : $exe" -ForegroundColor Red; exit 1 }
 }
 $key = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Winlogon'
 if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
 Set-ItemProperty -Path $key -Name 'Shell' -Value "`"$exe`" --shell"
 Write-Host "NovaOS sera l'interface de $env:USERNAME à la prochaine ouverture de session." -ForegroundColor Green
-Write-Host "Secours : Ctrl+Alt+E dans NovaOS relance l'Explorateur Windows."
+# Filet de sécurité : sans lui, NovaOS désinstallé ou abîmé = écran noir à l'ouverture de session
+$secours = Join-Path $PSScriptRoot 'secours-shell.ps1'
+if (Test-Path -LiteralPath $secours) {
+  Write-Host "Windows demande une autorisation : elle sert à rétablir seul l'interface Windows si NovaOS ne démarre plus."
+  try {
+    $p = Start-Process powershell.exe -Verb RunAs -Wait -PassThru -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$secours`" -Installer -Utilisateur `"$env:USERDOMAIN\$env:USERNAME`""
+    if ($p.ExitCode -ne 0) { throw "code $($p.ExitCode)" }
+  } catch { Write-Warning "Retour automatique non installé ($_). Avant de désinstaller NovaOS, lance desinstaller-shell.ps1." }
+}
+Write-Host "Secours : Ctrl+Alt+Maj+E dans NovaOS relance l'Explorateur Windows."
 $r = Read-Host "Fermer la session maintenant ? (o/n)"
 if ($r -eq 'o') { shutdown.exe /l }

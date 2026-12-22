@@ -1,17 +1,17 @@
 ﻿#Requires -RunAsAdministrator
 # NovaOS : IP publique de la VM + site de téléchargement sur le port 80.
 # Lancer dans PowerShell (administrateur). Exemples :
-#   .\vm-site.ps1                    -> IP 96.62.111.44
-#   .\vm-site.ps1 -IP 96.62.111.45   -> autre IP
+#   .\vm-site.ps1 -IP 203.0.113.10 -GW 203.0.113.1   -> IP fixe
 #   .\vm-site.ps1 -SansReseau        -> ne touche pas au réseau
 param(
-  [string]$IP = '96.62.111.44',
+  [string]$IP,
   [int]$Prefix = 24,
-  [string]$GW = '96.62.111.1',
+  [string]$GW,
   [string[]]$DNS = @('1.1.1.1', '8.8.8.8'),
   [switch]$SansReseau
 )
 $ErrorActionPreference = 'Stop'
+if (-not $SansReseau -and (-not $IP -or -not $GW)) { throw 'Indique -IP et -GW, ou -SansReseau pour garder le réseau actuel.' }
 $Site = 'C:\NovaOS-Site'
 try { Start-Transcript -Path 'C:\NovaOS-Site-install.log' -Append | Out-Null } catch { }
 

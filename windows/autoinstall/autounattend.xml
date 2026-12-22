@@ -4,6 +4,8 @@
   Ne contient aucun fichier Microsoft : à ajouter à TON ISO officiel de Windows 10 avec build-iso-windows.sh / .ps1.
   Le choix du disque reste manuel (aucun disque n'est effacé automatiquement).
   La clé de produit est demandée par l'installation (ou « Je n'ai pas de clé »).
+  <Key></Key> vide est voulu : sans ce bloc complet, l'installation réelle s'arrêtait sur
+  « ne peut pas lire le paramètre ProductKey ». Testé tel quel avec Windows 10 22H2 français.
 -->
 <unattend xmlns="urn:schemas-microsoft-com:unattend" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
   <settings pass="windowsPE">

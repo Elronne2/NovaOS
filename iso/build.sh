@@ -7,7 +7,7 @@ ROOT="$(cd .. && pwd)"
 VERSION="${NOVA_VERSION:-1.0.0}"
 
 apt-get update
-apt-get install -y live-build debootstrap squashfs-tools xorriso isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin mtools dosfstools ca-certificates
+apt-get install -y live-build debootstrap squashfs-tools xorriso isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin mtools dosfstools ca-certificates npm
 
 # Copie de NovaOS dans l'image
 rm -rf config/includes.chroot/opt/novaos
@@ -15,6 +15,13 @@ mkdir -p config/includes.chroot/opt/novaos
 cp -r "$ROOT/shell" "$ROOT/novad" config/includes.chroot/opt/novaos/
 rm -rf config/includes.chroot/opt/novaos/novad/node_modules
 echo "$VERSION" > config/includes.chroot/opt/novaos/VERSION
+# Modules de novad installés ici et non dans l'image : npm (et ses centaines de paquets) n'a pas à y entrer puis à en
+# être retiré. Ils sont en JavaScript pur, donc valables pour toute architecture ; versions figées par package-lock.json.
+( cd config/includes.chroot/opt/novaos/novad && npm ci --omit=dev --omit=optional --ignore-scripts --no-audit --no-fund )
+
+# Un envoi par le site de GitHub enregistre les fichiers en 0644 : rendre leur bit d'exécution aux scripts
+chmod 0755 config/hooks/live/*.hook.chroot config/includes.chroot/usr/local/bin/* config/includes.chroot/usr/local/sbin/* \
+  config/includes.chroot/usr/lib/live/config/*
 
 lb clean --purge || true
 lb config \
@@ -28,16 +35,13 @@ lb config \
   --iso-volume "NovaOS $VERSION" \
   --iso-publisher "NovaOS" \
   --memtest none \
+  --apt-indices false \
   --chroot-squashfs-compression-type xz \
   --bootappend-live "boot=live components quiet splash hostname=novaos username=nova locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris"
+# Compression plus forte (blocs de 1 Mio, filtre x86) : live-build ajoute ses options à cette variable
+export MKSQUASHFS_OPTIONS="${MKSQUASHFS_OPTIONS:-} -b 1M -Xbcj x86"
 lb build
 mkdir -p "$ROOT/dist"
 mv -f live-image-amd64.hybrid.iso "$ROOT/dist/NovaOS-$VERSION-amd64.iso"
-( cd "$ROOT/dist" && sha256sum "NovaOS-$VERSION-amd64.iso" > "NovaOS-$VERSION-amd64.iso.sha256"
-  # GitHub refuse les fichiers de plus de 2 Go : on découpe si besoin
-  if [ "$(stat -c %s "NovaOS-$VERSION-amd64.iso")" -ge 2147483648 ]; then
-    split -b 1900M -d "NovaOS-$VERSION-amd64.iso" "NovaOS-$VERSION-amd64.iso.part"
-    rm -f "NovaOS-$VERSION-amd64.iso"
-    echo "Assembler : cat NovaOS-$VERSION-amd64.iso.part* > NovaOS-$VERSION-amd64.iso  (Windows : copy /b NovaOS-$VERSION-amd64.iso.part00+NovaOS-$VERSION-amd64.iso.part01 NovaOS-$VERSION-amd64.iso)" > LISEZMOI-ISO-en-parties.txt
-  fi )
+( cd "$ROOT/dist" && sha256sum "NovaOS-$VERSION-amd64.iso" > "NovaOS-$VERSION-amd64.iso.sha256" )
 echo "ISO prête : dist/NovaOS-$VERSION-amd64.iso"
